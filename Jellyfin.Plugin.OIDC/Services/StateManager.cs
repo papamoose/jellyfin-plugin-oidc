@@ -15,6 +15,12 @@ public sealed class OidcState
     public required string RedirectUri { get; init; }
 
     /// <summary>
+    /// Random value also set as a cookie in the browser that started the flow. The callback
+    /// requires it, so a callback URL cannot be completed in a different browser (login CSRF).
+    /// </summary>
+    public required string BrowserBinding { get; init; }
+
+    /// <summary>
     /// When true, the callback drives Jellyfin Quick Connect (for logging in a native/mobile
     /// app) instead of storing web-client credentials in the browser's localStorage.
     /// </summary>

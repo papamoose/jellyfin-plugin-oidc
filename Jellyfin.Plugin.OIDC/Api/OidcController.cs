@@ -57,9 +57,9 @@ public class OidcController : ControllerBase
     }
 
     [HttpGet("Start/{providerId}")]
-    public Task<ActionResult> Start(string providerId)
+    public Task<ActionResult> Start(string providerId, [FromQuery] bool canonical = false)
     {
-        return BeginAuthorizeAsync(providerId, quickConnect: false);
+        return BeginAuthorizeAsync(providerId, quickConnect: false, canonical);
     }
 
     /// <summary>
@@ -67,17 +67,30 @@ public class OidcController : ControllerBase
     /// this in a browser, authenticates at the IdP, then enters the code shown by their app.
     /// </summary>
     [HttpGet("QuickConnect/{providerId}")]
-    public Task<ActionResult> QuickConnectStart(string providerId)
+    public Task<ActionResult> QuickConnectStart(string providerId, [FromQuery] bool canonical = false)
     {
-        return BeginAuthorizeAsync(providerId, quickConnect: true);
+        return BeginAuthorizeAsync(providerId, quickConnect: true, canonical);
     }
 
-    private async Task<ActionResult> BeginAuthorizeAsync(string providerId, bool quickConnect)
+    private async Task<ActionResult> BeginAuthorizeAsync(string providerId, bool quickConnect, bool canonical)
     {
         var provider = GetProvider(providerId);
         if (provider == null)
         {
             return NotFound($"Provider '{providerId}' not found or disabled");
+        }
+
+        var redirectUri = BuildRedirectUri(provider);
+
+        // The state cookie must be set on the host the IdP sends the browser back to. If this
+        // request reached Jellyfin under another name (a LAN address, say), start again there.
+        // Only the host is compared: behind a TLS-terminating proxy the scheme seen here is http.
+        // `canonical` stops a loop if a proxy rewrites the Host header.
+        if (!canonical && !StateCookie.IsSameHost(redirectUri, Request.Host.Host))
+        {
+            var startPath = quickConnect ? "QuickConnect" : "Start";
+            var startUri = StateCookie.SiblingUri(redirectUri, $"{startPath}/{Uri.EscapeDataString(providerId)}");
+            return Redirect(startUri + "?canonical=true");
         }
 
         var disco = await GetDiscoveryDocumentAsync(provider).ConfigureAwait(false);
@@ -90,7 +103,7 @@ public class OidcController : ControllerBase
         var codeVerifier = CryptoRandom.CreateUniqueId(64);
         var codeChallenge = CreateCodeChallenge(codeVerifier);
         var nonce = CryptoRandom.CreateUniqueId(32);
-        var redirectUri = BuildRedirectUri(provider);
+        var browserBinding = StateCookie.CreateBinding();
 
         var state = new OidcState
         {
@@ -98,10 +111,16 @@ public class OidcController : ControllerBase
             Nonce = nonce,
             CodeVerifier = codeVerifier,
             RedirectUri = redirectUri,
+            BrowserBinding = browserBinding,
             QuickConnect = quickConnect
         };
 
         var stateKey = _stateManager.StoreState(state);
+        var secureCookie = StateCookie.IsSecure(redirectUri);
+        Response.Cookies.Append(
+            StateCookie.Name(stateKey, secureCookie),
+            browserBinding,
+            StateCookie.Options(secureCookie));
 
         var authorizeUrl = new RequestUrl(disco.AuthorizeEndpoint!);
         var url = authorizeUrl.CreateAuthorizeUrl(
@@ -133,6 +152,18 @@ public class OidcController : ControllerBase
         if (oidcState == null)
         {
             return BadRequest("Invalid or expired authentication state. Please try again.");
+        }
+
+        var secureCookie = StateCookie.IsSecure(oidcState.RedirectUri);
+        var cookieName = StateCookie.Name(state, secureCookie);
+        var presentedBinding = Request.Cookies[cookieName];
+        Response.Cookies.Delete(cookieName, StateCookie.Options(secureCookie));
+        if (!StateCookie.Matches(oidcState.BrowserBinding, presentedBinding))
+        {
+            _logger.LogWarning(
+                "OIDC callback for provider {Provider} came from a browser that did not start the login",
+                providerId);
+            return BadRequest("This sign-in was started in a different browser. Please start again from the login page.");
         }
 
         if (!string.Equals(oidcState.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
