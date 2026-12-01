@@ -5,9 +5,16 @@
   "overview": "OpenID Connect SSO with granular role-to-library mapping, multi-provider support, and a full admin configuration UI.",
   "owner": "papamoose",
   "category": "Authentication",
-  "version": "2.0.0.0",
+  "version": "2.0.1.0",
   "targetAbi": "12.0.0.0",
   "versions": [
+    {
+      "version": "2.0.1.0",
+      "changelog": "Profile images only from public addresses or the identity provider; login bound to the starting browser; client secret from the OIDC_CLIENT_SECRET environment variable",
+      "targetAbi": "12.0.0.0",
+      "sourceUrl": "",
+      "timestamp": "2026-11-30T00:00:00Z"
+    },
     {
       "version": "2.0.0.0",
       "changelog": "Target Jellyfin 12: build against .NET 10 and Jellyfin.Controller/Model 12.0.0. This version does not run on Jellyfin 10.x",
