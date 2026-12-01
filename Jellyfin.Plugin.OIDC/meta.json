@@ -3,7 +3,7 @@
   "name": "OIDC RBAC",
   "description": "Advanced OIDC authentication with role-based library access control",
   "overview": "OpenID Connect SSO with granular role-to-library mapping, multi-provider support, and a full admin configuration UI.",
-  "owner": "Ezeqielle",
+  "owner": "papamoose",
   "category": "Authentication",
   "version": "2.0.0.0",
   "targetAbi": "12.0.0.0",

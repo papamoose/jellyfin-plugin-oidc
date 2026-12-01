@@ -22,7 +22,7 @@ Authenticate users via any OIDC-compatible identity provider (Authentik, Keycloa
 ### Quick install — add this repository to Jellyfin
 
 ```
-https://raw.githubusercontent.com/Ezeqielle/jellyfin-plugin-oidc/main/manifest.json
+https://raw.githubusercontent.com/papamoose/jellyfin-plugin-oidc/main/manifest.json
 ```
 
 ### From the Jellyfin Plugin Catalog
