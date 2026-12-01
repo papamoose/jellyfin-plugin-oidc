@@ -14,7 +14,7 @@ Authenticate users via any OIDC-compatible identity provider (Authentik, Keycloa
 - **Merge semantics** - users with multiple roles get the union of all permissions (most permissive wins)
 - **Default role fallback** - assign a baseline role to users with no matching IdP roles
 - **Admin UI** - full configuration from the Jellyfin dashboard (Providers, Role Mappings, General settings)
-- **Auto-injected login buttons** - no manual branding HTML required
+- **Login buttons** - one form snippet in the login disclaimer (see [Add the Login Button](#3-add-the-login-button))
 - **Native/mobile app login** - sign in Android, iOS and TV apps via Jellyfin [Quick Connect](#mobile--native-apps-quick-connect)
 
 ## Installation
@@ -111,19 +111,24 @@ Go to **Role Mappings tab** and create mappings:
 
 ### 3. Add the Login Button
 
-Go to **Admin Dashboard > General > Branding > Login disclaimer** and paste:
+Go to **Admin Dashboard > General > Branding > Login disclaimer** and paste (replace `authentik`
+with your Provider ID):
 
 ```html
-<a href="/sso/OIDC/Start/authentik"
-   class="raised block emby-button button-submit"
-   style="display:block;margin:1em 0;padding:.9em;text-align:center;text-decoration:none;">
-  Sign in with Authentik
-</a>
+<form action="/sso/OIDC/Start/authentik" method="get">
+  <button type="submit" class="raised block emby-button button-submit"
+          style="display:block;width:100%;margin:1em 0;padding:.9em;">
+    Sign in with Authentik
+  </button>
+</form>
 ```
 
-> The auto-injected buttons (`/sso/OIDC/LoginButtons`) and the SSO flow automatically honor a
-> Jellyfin **base URL** (Networking > Base URL). If you hand-write the `<a>` snippet above and run
-> Jellyfin under a base path, prefix the href yourself, e.g. `href="/base_url/sso/OIDC/Start/authentik"`.
+> Use a form, not a link. Jellyfin's web client rewrites every `<a>` in the login disclaimer to open
+> in a new tab and recolours it as a text link, so an `<a>` button shows blank and opens the login in
+> a second tab. Forms are left alone.
+
+> If Jellyfin runs under a base URL (Networking > Base URL), prefix the action yourself, e.g.
+> `action="/base_url/sso/OIDC/Start/authentik"`.
 
 ## Migrating Existing Users
 
