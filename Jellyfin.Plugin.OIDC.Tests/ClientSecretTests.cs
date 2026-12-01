@@ -4,7 +4,7 @@ using Xunit;
 namespace Jellyfin.Plugin.OIDC.Tests;
 
 /// <summary>
-/// The client secret can come from the plugin configuration or from JELLYFIN_OIDC_SECRET.
+/// The client secret can come from the plugin configuration or from OIDC_CLIENT_SECRET.
 /// Process-wide environment, so the tests that set it run in one class, one at a time.
 /// </summary>
 public class ClientSecretTests

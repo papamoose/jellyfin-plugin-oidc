@@ -21,9 +21,10 @@ public class OidcProviderConfig
 {
     /// <summary>
     /// Environment variable used when <see cref="ClientSecret"/> is empty, so the secret can stay
-    /// out of the plugin configuration file.
+    /// out of the plugin configuration file. Deliberately not JELLYFIN_-prefixed: Jellyfin logs
+    /// every JELLYFIN_* variable, with its value, at startup.
     /// </summary>
-    public const string ClientSecretEnvironmentVariable = "JELLYFIN_OIDC_SECRET";
+    public const string ClientSecretEnvironmentVariable = "OIDC_CLIENT_SECRET";
 
     public string ProviderId { get; set; } = string.Empty;
 
@@ -35,7 +36,7 @@ public class OidcProviderConfig
 
     public string ClientSecret { get; set; } = string.Empty;
 
-    /// <summary>The configured secret, or <c>JELLYFIN_OIDC_SECRET</c> when the field is empty.</summary>
+    /// <summary>The configured secret, or <c>OIDC_CLIENT_SECRET</c> when the field is empty.</summary>
     public string ResolveClientSecret()
     {
         return !string.IsNullOrEmpty(ClientSecret)

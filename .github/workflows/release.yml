@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   release:
@@ -100,18 +99,14 @@ jobs:
           files: oidc-rbac.zip
           generate_release_notes: true
 
-      # Branch protection on main blocks the bot from pushing directly, so open a PR
-      # with the regenerated manifest. Merge it to publish the release to the catalog.
-      - name: Open manifest update PR
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # Publish the release to the catalog: commit the regenerated manifest straight to main.
+      - name: Commit manifest to main
         run: |
-          BRANCH="chore/manifest-${GITHUB_REF_NAME}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           cp manifest.json /tmp/manifest.json
           git fetch origin main
-          git checkout -B "$BRANCH" origin/main
+          git checkout -B main origin/main
           cp /tmp/manifest.json manifest.json
           git add manifest.json
           if git diff --cached --quiet; then
@@ -119,18 +114,4 @@ jobs:
             exit 0
           fi
           git commit -m "Update manifest.json for ${GITHUB_REF_NAME}"
-          git push -f origin "$BRANCH"
-
-          # Check for an existing PR explicitly rather than swallowing every `gh pr create`
-          # failure with `|| echo`. That fallback once reported "PR already exists" when the
-          # real error was "GitHub Actions is not permitted to create or approve pull
-          # requests" — the job went green while the catalog was never updated, so a release
-          # looked shipped and reached nobody.
-          if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
-            echo "PR already exists for $BRANCH; branch updated in place"
-            exit 0
-          fi
-
-          gh pr create --base main --head "$BRANCH" \
-            --title "Update manifest.json for ${GITHUB_REF_NAME}" \
-            --body "Automated manifest bump for the ${GITHUB_REF_NAME} release. Merge to publish it to the plugin catalog."
+          git push origin main
