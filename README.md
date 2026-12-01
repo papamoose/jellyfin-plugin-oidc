@@ -139,15 +139,40 @@ Also it is recommendable that you create a backup-admin user with password login
 
 ## Hiding Password Login
 
-There is no easy way to disable password login in jellyfin. It's a core function.
-But hiding the button in the web interface is easy.
-Go to **Admin Dashboard > General > Branding > Custom CSS code** and paste:
+Jellyfin has no setting to turn password login off. You can hide it in the web client and block it
+at a reverse proxy.
+
+**Hide it (login page shows only the SSO button).** Go to **Admin Dashboard > General > Branding >
+Custom CSS code** and add:
 
 ```css
-form.manualLoginForm, button.btnForgotPassword {
+/* Login page: SSO only */
+.visualLoginForm, .manualLoginForm, .btnManual, .btnForgotPassword, .btnQuick {
   display: none !important;
 }
 ```
+
+This hides the user tiles, the password form and its buttons. It does not block the
+`/Users/AuthenticateByName` API.
+
+**Block it from outside (Traefik v3).** SSO and Quick Connect do not use `/Users/AuthenticateByName`,
+so this router refuses password logins from the internet and keeps them working on the LAN for a
+fallback admin. Adjust the host, entry point, certificate resolver and source ranges:
+
+```yaml
+- 'traefik.http.routers.jellyfin-pwlogin.rule=Host(`jellyfin.example.com`) && PathRegexp(`(?i)^/Users/AuthenticateByName$`)'
+- traefik.http.routers.jellyfin-pwlogin.entrypoints=websecure
+- traefik.http.routers.jellyfin-pwlogin.tls.certresolver=letsencrypt
+- traefik.http.routers.jellyfin-pwlogin.priority=100
+- traefik.http.routers.jellyfin-pwlogin.middlewares=jellyfin-pwlogin-lan
+- traefik.http.middlewares.jellyfin-pwlogin-lan.ipallowlist.sourcerange=192.168.1.0/24
+```
+
+Native apps outside the allowed ranges then sign in with [Quick Connect](#mobile--native-apps-quick-connect).
+
+**Recovery.** Keep one local administrator that is not an SSO user. If SSO breaks, remove the CSS
+block from `config/branding.xml` in the Jellyfin config directory, restart Jellyfin, and log in with
+that account from an allowed network.
 
 ## How It Works
 
