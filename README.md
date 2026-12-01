@@ -310,7 +310,9 @@ See [examples/authentik/SETUP.md](examples/authentik/SETUP.md) for a complete st
 
 ### Requirements
 
-- .NET 9.0 SDK **or** Docker
+- .NET 10.0 SDK **or** Docker
+
+Version 2.x of the plugin targets Jellyfin 12. For Jellyfin 10.11, use version 1.0.10.
 
 ### Build
 

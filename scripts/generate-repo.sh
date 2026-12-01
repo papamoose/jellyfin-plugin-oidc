@@ -39,7 +39,7 @@ cat > "$REPO_DIR/manifest.json" <<EOF
       {
         "version": "1.0.0.0",
         "changelog": "Initial release: OIDC auth with PKCE, role-based library access, multi-provider, admin UI",
-        "targetAbi": "10.11.0.0",
+        "targetAbi": "12.0.0.0",
         "sourceUrl": "$SOURCE_URL",
         "checksum": "$CHECKSUM",
         "timestamp": "$TIMESTAMP"
