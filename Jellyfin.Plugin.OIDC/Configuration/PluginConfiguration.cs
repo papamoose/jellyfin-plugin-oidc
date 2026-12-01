@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MediaBrowser.Model.Plugins;
 
@@ -18,6 +19,12 @@ public class PluginConfiguration : BasePluginConfiguration
 
 public class OidcProviderConfig
 {
+    /// <summary>
+    /// Environment variable used when <see cref="ClientSecret"/> is empty, so the secret can stay
+    /// out of the plugin configuration file.
+    /// </summary>
+    public const string ClientSecretEnvironmentVariable = "JELLYFIN_OIDC_SECRET";
+
     public string ProviderId { get; set; } = string.Empty;
 
     public string DisplayName { get; set; } = string.Empty;
@@ -27,6 +34,14 @@ public class OidcProviderConfig
     public string ClientId { get; set; } = string.Empty;
 
     public string ClientSecret { get; set; } = string.Empty;
+
+    /// <summary>The configured secret, or <c>JELLYFIN_OIDC_SECRET</c> when the field is empty.</summary>
+    public string ResolveClientSecret()
+    {
+        return !string.IsNullOrEmpty(ClientSecret)
+            ? ClientSecret
+            : Environment.GetEnvironmentVariable(ClientSecretEnvironmentVariable) ?? string.Empty;
+    }
 
     public string Scopes { get; set; } = "openid profile email";
 

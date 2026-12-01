@@ -58,13 +58,17 @@ Go to **Admin Dashboard > Plugins > OIDC RBAC > Providers tab**
 | Display Name       | `Authentik`                                                |
 | Authority URL      | `https://auth.example.com/application/o/jellyfin/`         |
 | Client ID          | *(from your IdP)*                                          |
-| Client Secret      | *(from your IdP)*                                          |
+| Client Secret      | *(from your IdP, or empty to use `JELLYFIN_OIDC_SECRET`)*  |
 | Scopes             | `openid profile email groups`                              |
 | Role Claim Path    | `groups`                                                   |
 | Username Claim     | `preferred_username`                                       |
 | Picture Claim      | `picture`                                                  |
 | Sync profile image | *(checkbox, on by default)*                                |
 | Server Base URL    | *(optional, e.g. `https://jellyfin.example.com`)*          |
+
+> **Client Secret** can stay out of the plugin configuration file: leave the field empty and set the
+> `JELLYFIN_OIDC_SECRET` environment variable on the Jellyfin container. A secret in the field takes
+> precedence. The variable applies to every provider whose field is empty.
 
 > **Server Base URL** is only needed if Jellyfin can't resolve its public URL on its own (e.g. behind a reverse proxy whose `X-Forwarded-*` headers aren't trusted). See [Reverse proxy / redirect_uri](#reverse-proxy--redirect_uri).
 

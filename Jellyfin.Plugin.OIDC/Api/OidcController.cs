@@ -188,7 +188,7 @@ public class OidcController : ControllerBase
         {
             Address = disco.TokenEndpoint,
             ClientId = provider.ClientId,
-            ClientSecret = provider.ClientSecret,
+            ClientSecret = provider.ResolveClientSecret(),
             Code = code,
             RedirectUri = oidcState.RedirectUri,
             CodeVerifier = oidcState.CodeVerifier

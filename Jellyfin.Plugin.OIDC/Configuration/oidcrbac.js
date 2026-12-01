@@ -52,7 +52,7 @@ function renderProviders(view) {
             fld('Display Name', 'text', 'prov_name_' + idx, p.DisplayName, 'Shown on login button') +
             fld('Authority URL', 'text', 'prov_authority_' + idx, p.Authority, 'https://idp.example.com/realms/myrealm', true) +
             fld('Client ID', 'text', 'prov_clientid_' + idx, p.ClientId, '') +
-            fld('Client Secret', 'password', 'prov_secret_' + idx, p.ClientSecret, '') +
+            fld('Client Secret', 'password', 'prov_secret_' + idx, p.ClientSecret, 'Empty = JELLYFIN_OIDC_SECRET env var') +
             fld('Scopes', 'text', 'prov_scopes_' + idx, p.Scopes || 'openid profile email', '') +
             fld('Role Claim Path', 'text', 'prov_roleclaim_' + idx, p.RoleClaim || 'groups', 'e.g. groups or realm_access.roles') +
             fld('Username Claim', 'text', 'prov_userclaim_' + idx, p.UsernameClaim || 'preferred_username', '') +
